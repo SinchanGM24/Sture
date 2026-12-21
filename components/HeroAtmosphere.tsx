@@ -15,7 +15,9 @@ const fragmentShader = `
   uniform float time;
 
   float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
   }
   float noise(vec2 p) {
     vec2 i = floor(p), f = fract(p);
@@ -52,15 +54,17 @@ const fragmentShader = `
     cloth *= folds + threads;
     float clothAlpha = fabric * 0.77;
 
-    // Stretch turbulent noise sideways to form drifting mountain cloud banks.
-    vec2 cloudUv = vec2(uv.x * 4.3, uv.y * 7.0);
-    vec2 flow = vec2(t * 0.035, t * 0.008) + wind;
-    float broad = fbm(cloudUv * vec2(0.65, 0.65) + flow);
-    float detail = fbm(cloudUv * 1.55 - flow * 0.7 + broad * 1.5);
-    float density = smoothstep(0.40, 0.76, broad * 0.7 + detail * 0.48);
-    float bank = 1.0 - smoothstep(0.10, 0.32, uv.y + (broad - 0.5) * 0.12);
-    float fogAlpha = density * bank * 0.08;
-    vec3 fogColor = mix(vec3(0.38, 0.46, 0.43), vec3(0.88, 0.92, 0.88), detail);
+    // Independent drifting noise fields open soft gaps across the whole image.
+    vec2 cloudUv = vec2(uv.x * 6.4, uv.y * 7.0);
+    vec2 flow = vec2(t * 0.025, t * 0.006) + wind;
+    float broad = fbm(cloudUv * 0.75 + flow);
+    float detail = fbm(cloudUv * 1.6 - flow * 0.65 + broad * 1.2);
+    float gaps = fbm(vec2(uv.x * 8.0, uv.y * 4.0) + vec2(19.0, 7.0) - flow * 0.45);
+    float density = smoothstep(0.42, 0.72, broad * 0.65 + detail * 0.55);
+    float openings = smoothstep(0.30, 0.63, gaps);
+    float bank = 1.0 - smoothstep(0.08, 0.30, uv.y + (broad - 0.5) * 0.1);
+    float fogAlpha = density * openings * bank * 0.065;
+    vec3 fogColor = mix(vec3(0.57, 0.62, 0.59), vec3(0.90, 0.93, 0.90), detail);
 
     // Composite fog behind the cloth. The HTML content remains above the canvas.
     float alpha = clothAlpha + fogAlpha * (1.0 - clothAlpha);
