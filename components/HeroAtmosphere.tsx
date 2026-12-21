@@ -7,7 +7,7 @@ const vertexShader = `
   void main() { gl_Position = vec4(position, 0.0, 1.0); }
 `;
 
-// An original procedural scene: layered noise for mist and a shaded fabric wave.
+// An original procedural scene: one translucent mist field and a shaded fabric wave.
 const fragmentShader = `
   precision mediump float;
   uniform vec2 resolution;
@@ -54,19 +54,11 @@ const fragmentShader = `
     cloth *= folds + threads;
     float clothAlpha = fabric * 0.77;
 
-    // Three independent banks drift left at different speeds. Positive movement
-    // through the noise field makes its visible features travel to the left.
-    vec2 mistWind = wind * 0.3;
-    float farNoise = fbm(vec2(uv.x * 4.0 + t * 0.025, uv.y * 5.2) + mistWind);
-    float midNoise = fbm(vec2(uv.x * 6.5 + t * 0.060, uv.y * 7.0) + vec2(13.0, 5.0) + mistWind);
-    float nearNoise = fbm(vec2(uv.x * 9.0 + t * 0.105, uv.y * 9.0) + vec2(6.0, 19.0) + mistWind);
-    float farBank = 1.0 - smoothstep(0.16, 0.48, uv.y + (farNoise - 0.5) * 0.12);
-    float midBank = 1.0 - smoothstep(0.08, 0.34, uv.y + (midNoise - 0.5) * 0.10);
-    float nearBank = 1.0 - smoothstep(0.02, 0.22, uv.y + (nearNoise - 0.5) * 0.08);
-    float farFog = smoothstep(0.34, 0.78, farNoise) * farBank * 0.012;
-    float midFog = smoothstep(0.36, 0.80, midNoise) * midBank * 0.014;
-    float nearFog = smoothstep(0.38, 0.82, nearNoise) * nearBank * 0.016;
-    float fogAlpha = 1.0 - (1.0 - farFog) * (1.0 - midFog) * (1.0 - nearFog);
+    // A single field moves left; the vertical fade has no horizontal cutoff.
+    float mist = fbm(vec2(uv.x * 5.0 + t * 0.05, uv.y * 4.5) + wind * 0.3);
+    float wisps = smoothstep(0.32, 0.78, mist);
+    float fadeUp = pow(clamp(1.0 - uv.y, 0.0, 1.0), 2.0);
+    float fogAlpha = wisps * fadeUp * 0.035;
     vec3 fogColor = vec3(0.91, 0.94, 0.92);
 
     // Composite fog behind the cloth. The HTML content remains above the canvas.
