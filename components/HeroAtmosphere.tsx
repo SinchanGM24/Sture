@@ -7,7 +7,7 @@ const vertexShader = `
   void main() { gl_Position = vec4(position, 0.0, 1.0); }
 `;
 
-// An original procedural scene: one translucent mist field and a shaded fabric wave.
+// An original procedural scene for the shaded fabric wave.
 const fragmentShader = `
   precision mediump float;
   uniform vec2 resolution;
@@ -24,16 +24,6 @@ const fragmentShader = `
     f = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
                mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), f.x), f.y);
-  }
-  float fbm(vec2 p) {
-    float sum = 0.0;
-    float amplitude = 0.5;
-    for (int i = 0; i < 5; i++) {
-      sum += amplitude * noise(p);
-      p = p * 2.03 + vec2(13.1, 7.7);
-      amplitude *= 0.5;
-    }
-    return sum;
   }
   void main() {
     vec2 uv = gl_FragCoord.xy / resolution;
@@ -54,17 +44,8 @@ const fragmentShader = `
     cloth *= folds + threads;
     float clothAlpha = fabric * 0.77;
 
-    // A single field moves left; the vertical fade has no horizontal cutoff.
-    float mist = fbm(vec2(uv.x * 5.0 + t * 0.05, uv.y * 4.5) + wind * 0.3);
-    float wisps = smoothstep(0.32, 0.78, mist);
-    float fadeUp = pow(clamp(1.0 - uv.y, 0.0, 1.0), 2.0);
-    float fogAlpha = wisps * fadeUp * 0.035;
-    vec3 fogColor = vec3(0.91, 0.94, 0.92);
-
-    // Composite fog behind the cloth. The HTML content remains above the canvas.
-    float alpha = clothAlpha + fogAlpha * (1.0 - clothAlpha);
-    vec3 color = (cloth * clothAlpha + fogColor * fogAlpha * (1.0 - clothAlpha)) / max(alpha, 0.001);
-    gl_FragColor = vec4(color, alpha);
+    // Outside the ribbon, the canvas is fully transparent.
+    gl_FragColor = vec4(cloth, clothAlpha);
   }
 `;
 
@@ -180,5 +161,5 @@ export default function HeroAtmosphere() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="hero-atmosphere" aria-hidden="true" />;
+  return <><canvas ref={canvasRef} className="hero-atmosphere" aria-hidden="true" /><div className="hero-fog" aria-hidden="true" /></>;
 }
