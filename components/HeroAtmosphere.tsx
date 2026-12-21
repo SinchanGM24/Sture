@@ -54,17 +54,20 @@ const fragmentShader = `
     cloth *= folds + threads;
     float clothAlpha = fabric * 0.77;
 
-    // Independent drifting noise fields open soft gaps across the whole image.
-    vec2 cloudUv = vec2(uv.x * 6.4, uv.y * 7.0);
-    vec2 flow = vec2(t * 0.025, t * 0.006) + wind;
-    float broad = fbm(cloudUv * 0.75 + flow);
-    float detail = fbm(cloudUv * 1.6 - flow * 0.65 + broad * 1.2);
-    float gaps = fbm(vec2(uv.x * 8.0, uv.y * 4.0) + vec2(19.0, 7.0) - flow * 0.45);
-    float density = smoothstep(0.42, 0.72, broad * 0.65 + detail * 0.55);
-    float openings = smoothstep(0.30, 0.63, gaps);
-    float bank = 1.0 - smoothstep(0.08, 0.30, uv.y + (broad - 0.5) * 0.1);
-    float fogAlpha = density * openings * bank * 0.065;
-    vec3 fogColor = mix(vec3(0.57, 0.62, 0.59), vec3(0.90, 0.93, 0.90), detail);
+    // Three independent banks drift left at different speeds. Positive movement
+    // through the noise field makes its visible features travel to the left.
+    vec2 mistWind = wind * 0.3;
+    float farNoise = fbm(vec2(uv.x * 4.0 + t * 0.025, uv.y * 5.2) + mistWind);
+    float midNoise = fbm(vec2(uv.x * 6.5 + t * 0.060, uv.y * 7.0) + vec2(13.0, 5.0) + mistWind);
+    float nearNoise = fbm(vec2(uv.x * 9.0 + t * 0.105, uv.y * 9.0) + vec2(6.0, 19.0) + mistWind);
+    float farBank = 1.0 - smoothstep(0.16, 0.48, uv.y + (farNoise - 0.5) * 0.12);
+    float midBank = 1.0 - smoothstep(0.08, 0.34, uv.y + (midNoise - 0.5) * 0.10);
+    float nearBank = 1.0 - smoothstep(0.02, 0.22, uv.y + (nearNoise - 0.5) * 0.08);
+    float farFog = smoothstep(0.38, 0.72, farNoise) * farBank * 0.045;
+    float midFog = smoothstep(0.40, 0.74, midNoise) * midBank * 0.055;
+    float nearFog = smoothstep(0.42, 0.76, nearNoise) * nearBank * 0.06;
+    float fogAlpha = 1.0 - (1.0 - farFog) * (1.0 - midFog) * (1.0 - nearFog);
+    vec3 fogColor = vec3(0.91, 0.94, 0.92);
 
     // Composite fog behind the cloth. The HTML content remains above the canvas.
     float alpha = clothAlpha + fogAlpha * (1.0 - clothAlpha);
