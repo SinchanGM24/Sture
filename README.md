@@ -125,25 +125,92 @@ Jika ingin menipiskan kabut, ubah `opacity` pada `.hero-fog`; jika ingin menguba
 
 Teks utama halaman berada di `app/page.tsx`; bagian panduan dan komunitas berada di `components/EditorialSections.tsx`. Konten saat ini adalah konsep editorial, bukan klaim tentang layanan atau pencapaian bisnis.
 
-## 10. Workflow pengembangan dengan AI
+## 10. Workflow pembuatan website dengan Codex
 
-Proyek ini dikembangkan dengan bantuan **OpenAI Codex** untuk membaca brief, mengusulkan perubahan, mengedit kode, dan menjalankan pemeriksaan. Tekstur `mist.webp` dibuat dengan alat image generation bawaan. Tidak perlu menggunakan semua alat AI untuk mengikuti proyek ini. Ketersediaan fitur dan biaya tool dapat berubah; periksa paket resmi penyedia sebelum memilihnya.
+Proyek STURE dibuat dengan **OpenAI Codex** sebagai asisten pengembangan. Codex membantu membaca kebutuhan, menyusun kode, memeriksa hasil, dan melakukan revisi berdasarkan arahan serta umpan balik visual. Saya memberikan arah desain dan keputusan akhir; hasil AI tetap perlu ditinjau dan diuji. Alur ini dapat diterapkan kembali pada proyek frontend lain.
 
-Contoh prompt yang dapat dicoba:
+### 10.1 Perencanaan dan kebutuhan
+
+Sebelum implementasi, saya menyusun brief yang menjelaskan identitas STURE, tema alam dan pendakian, struktur halaman, warna, tipografi, responsivitas, animasi, serta teknologi yang diperlukan. Brief juga menetapkan batasan: satu halaman, tanpa backend, dan kompatibel dengan ekspor statis GitHub Pages.
+
+Contoh prompt untuk tahap ini:
 
 ```text
-Baca struktur proyek ini. Jelaskan fungsi Navigation.tsx dan globals.css,
-kemudian usulkan cara menambahkan tautan ke section #field-guide.
-Jangan ubah kode sebelum menjelaskan file yang akan disentuh.
+Buat website satu halaman bernama STURE dengan tema alam dan pendakian.
+Gunakan Next.js, React, TypeScript, dan Tailwind CSS.
+Sebelum membuat kode, periksa struktur proyek dan jelaskan rencana pengerjaan.
+Gunakan komponen yang mudah dipelihara, desain responsif, dan aset berlisensi.
+Siapkan static export untuk GitHub Pages. Jangan push atau deploy tanpa izin.
 ```
 
-Contoh alur praktik:
+**Pelajaran:** berikan tujuan, teknologi, batasan, dan hasil yang diinginkan dalam satu brief. Semakin jelas konteksnya, semakin mudah menilai apakah hasil Codex sesuai kebutuhan.
 
-1. Berikan konteks, tujuan, file terkait, batasan, dan kriteria selesai kepada AI.
-2. Minta penjelasan atau perubahan kecil yang dapat ditinjau. Baca diff dan pastikan Anda memahami setiap perubahan sebelum menerimanya.
-3. Jalankan `npm run typecheck`, `npm run lint`, dan `npm run build` sesuai perubahan. Uji interaksi dan tampilan secara manual, termasuk mobile dan reduced motion.
-4. Jika ada error, berikan pesan error lengkap dan langkah reproduksinya; minta AI menjelaskan penyebab dan opsi perbaikan, lalu verifikasi hasilnya sendiri.
-5. Jangan memasukkan token, password, atau data rahasia ke prompt atau repository. AI dapat menghasilkan kode yang salah, tidak aman, atau tidak sesuai desain; keputusan dan pemeriksaan akhir tetap tanggung jawab developer.
+### 10.2 Riset dan arah desain
+
+Saya memberikan referensi kualitas tampilan dan meminta Codex menyesuaikannya dengan identitas STURE, bukan menggunakan logo atau konten merek lain. Codex membantu mencari referensi gambar dan menyusun ide visual. Foto sumber disimpan lokal dan dicatat pada bagian lisensi di bawah.
+
+Contoh prompt:
+
+```text
+Gunakan lanskap pegunungan, warna alami, dan tipografi editorial untuk STURE.
+Buat variasi layout antar-section dan hindari kartu yang sama berulang-ulang.
+Pilih gambar yang sesuai, simpan sebagai aset lokal, dan catat sumbernya.
+```
+
+**Pelajaran:** jelaskan juga apa yang tidak diinginkan, misalnya gambar berulang, efek neon, atau klaim bisnis yang belum diverifikasi. Periksa lisensi dan kecocokan gambar secara mandiri.
+
+### 10.3 Implementasi frontend
+
+Saya meminta Codex membangun struktur halaman dan memisahkan bagian yang memiliki tanggung jawab berbeda. Hasilnya antara lain `Navigation.tsx` untuk navigasi, `HeroAtmosphere.tsx` untuk bendera dan kabut, serta `EditorialSections.tsx` untuk bagian editorial. Detail teknis tiap bagian dijelaskan pada bagian 3–9 README ini.
+
+Contoh prompt:
+
+```text
+Implementasikan hero, navigasi, cerita, destinasi, pengalaman, dan jurnal.
+Pisahkan navigasi dan bagian editorial menjadi komponen yang sesuai.
+Buat layout desktop, tablet, dan mobile, serta dukung reduced motion.
+Setelah selesai, jelaskan file yang dibuat dan keputusan teknisnya.
+```
+
+**Pelajaran:** minta penjelasan setelah perubahan, lalu buka file yang disebutkan. Jangan hanya menerima hasil akhir; pahami bagaimana JSX, CSS, state, dan aset saling terhubung.
+
+### 10.4 Revisi melalui prompt lanjutan
+
+Pengembangan dilakukan secara bertahap. Setelah melihat hasil, saya memberikan umpan balik spesifik tentang gelombang bendera, kabut, warna teks, dan ruang kosong pada halaman. Codex kemudian menyesuaikan implementasi. Contohnya, kabut dipisahkan dari bendera dan menggunakan gambar transparan yang bergerak dengan CSS; tekstur `mist.webp` dibuat dengan alat image generation bawaan.
+
+Contoh prompt yang merepresentasikan jenis revisi tersebut:
+
+```text
+Kabut terlihat terlalu tebal dan menutupi gambar. Gunakan satu lapisan putih
+transparan di atas foto dan di bawah bendera. Buat bergerak perlahan ke kiri,
+memudar menuju tengah gambar, dan tetap menghormati reduced motion.
+Jangan ubah konten section lain.
+```
+
+**Pelajaran:** sebutkan masalah yang terlihat, hasil yang diharapkan, dan bagian yang tidak boleh berubah. Jika hasil belum sesuai, jelaskan apa yang masih salah dan ulangi dengan instruksi yang lebih spesifik. Contoh prompt di README adalah **contoh yang diringkas**, bukan transkrip lengkap percakapan.
+
+### 10.5 Validasi dan penyerahan
+
+Setelah perubahan, Codex menjalankan pemeriksaan yang relevan, termasuk `npm run typecheck`, `npm run lint`, dan `npm run build`, serta memeriksa konfigurasi base path untuk GitHub Pages. Proyek kemudian dipush dan dideploy setelah ada izin. Pemeriksaan otomatis tidak membuktikan bahwa desain sudah benar secara visual: beberapa percobaan screenshot otomatis tidak selesai, sehingga tampilan dan animasi tetap perlu diperiksa langsung di browser.
+
+Contoh prompt untuk validasi:
+
+```text
+Periksa perubahan yang dibuat, jalankan typecheck, lint, dan build.
+Laporkan hasilnya, termasuk warning atau hal yang belum dapat diverifikasi.
+Jangan push atau deploy sampai saya memberi izin.
+```
+
+### 10.6 Cara mengulang workflow ini sendiri
+
+1. Buka proyek STURE dan minta Codex menjelaskan struktur serta file yang relevan **sebelum** melakukan perubahan.
+2. Pilih satu tugas kecil, berikan prompt dengan tujuan, konteks, batasan, dan kriteria selesai.
+3. Tinjau perubahan melalui diff, tanyakan bagian yang belum dipahami, dan minta Codex menjelaskan alasan teknisnya.
+4. Jalankan pemeriksaan yang relevan. Uji sendiri di browser desktop dan mobile, termasuk navigasi keyboard, gambar, dan reduced motion.
+5. Jika terjadi error, berikan pesan error lengkap tanpa data rahasia, langkah reproduksi, dan hasil yang diharapkan. Minta Codex menjelaskan penyebab sebelum memperbaikinya.
+6. Buat commit setelah perubahan ditinjau. Minta izin pemilik repository sebelum push atau deployment.
+
+Jangan memasukkan token, password, atau data rahasia ke prompt maupun repository. Codex membantu mempercepat pekerjaan, tetapi dapat menghasilkan kode yang salah atau tampilan yang belum sesuai; developer tetap bertanggung jawab memeriksa hasil dan memahami perubahannya.
 
 ## 11. GitHub Pages
 
