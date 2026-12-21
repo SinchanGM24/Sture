@@ -46,5 +46,5 @@ The red-and-white flag is a lightweight CSS motif and respects reduced-motion se
 
 The initial layout, copy, implementation and documentation were developed with AI assistance from the supplied brief. Photography, business claims, accessibility and deployment settings should be reviewed by the site owner before publication.
 
-The hero uses one translucent procedural mist layer that drifts left and fades toward the top. The animation is disabled for `prefers-reduced-motion`.
+The hero uses an animated red-and-white wave and one translucent procedural mist layer that drifts left and fades toward the top. The animation is disabled for `prefers-reduced-motion`.
 
