@@ -162,5 +162,5 @@ export default function HeroAtmosphere() {
     };
   }, []);
 
-  return <><div className="hero-fog" aria-hidden="true" /><canvas ref={canvasRef} className="hero-atmosphere" aria-hidden="true" /></>;
+  return <><div className="hero-fog" aria-hidden="true"><div className="hero-fog-layer" style={{ backgroundImage: `url('${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/mist.webp')` }} /></div><canvas ref={canvasRef} className="hero-atmosphere" aria-hidden="true" /></>;
 }

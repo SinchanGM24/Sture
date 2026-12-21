@@ -48,3 +48,5 @@ The initial layout, copy, implementation and documentation were developed with A
 
 The hero uses an animated red-and-white wave and one translucent procedural mist layer that drifts left and fades toward the top. The animation is disabled for `prefers-reduced-motion`.
 
+
+`public/images/mist.webp` is an AI-generated transparent fog overlay created with the built-in image generation tool (prompt: photorealistic, wispy white mountain fog on a transparent background).
