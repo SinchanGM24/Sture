@@ -38,7 +38,7 @@ The following Unsplash images are locally stored illustrative landscape stand-in
 - `camp.webp`: https://images.unsplash.com/photo-1478131143081-80f7f84ca84d
 - `hike.webp`: https://images.unsplash.com/photo-1551632811-561732d1e306
 - `valley.webp`: https://images.unsplash.com/photo-1472396961693-142e6e269027
-- `hero.webp`: https://images.unsplash.com/photo-1506905925346-21bda4d32df4 (unused alternative)
+- `hero.webp`: https://images.unsplash.com/photo-1506905925346-21bda4d32df4
 
 The red-and-white flag is a lightweight CSS motif and respects reduced-motion settings. The design uses Google Fonts with system fallbacks, so the fallback fonts appear when the font service is unavailable. Navigation links point to sections on the same page; no social accounts or contact details have been invented.
 
@@ -50,3 +50,6 @@ The hero uses an animated red-and-white wave and one translucent procedural mist
 
 
 `public/images/mist.webp` is an AI-generated transparent fog overlay created with the built-in image generation tool (prompt: photorealistic, wispy white mountain fog on a transparent background).
+
+- `lake.webp`: https://images.unsplash.com/photo-1470770841072-f978cf4d019e
+- `forestwalk.webp`: https://images.unsplash.com/photo-1441974231531-c6227db76b6e
