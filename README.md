@@ -46,6 +46,5 @@ The red-and-white flag is a lightweight CSS motif and respects reduced-motion se
 
 The initial layout, copy, implementation and documentation were developed with AI assistance from the supplied brief. Photography, business claims, accessibility and deployment settings should be reviewed by the site owner before publication.
 
-The hero contains an original WebGL-rendered red-and-white wave and procedural moving mist. The scene follows pointer movement, pauses when off-screen or when the tab is hidden, and renders a still frame for `prefers-reduced-motion`.
+The hero uses one translucent procedural mist layer that drifts left and fades toward the top. The animation is disabled for `prefers-reduced-motion`.
 
-The hero has a static CSS fallback if WebGL is unavailable.
