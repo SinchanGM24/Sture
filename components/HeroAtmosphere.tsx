@@ -63,9 +63,9 @@ const fragmentShader = `
     float farBank = 1.0 - smoothstep(0.16, 0.48, uv.y + (farNoise - 0.5) * 0.12);
     float midBank = 1.0 - smoothstep(0.08, 0.34, uv.y + (midNoise - 0.5) * 0.10);
     float nearBank = 1.0 - smoothstep(0.02, 0.22, uv.y + (nearNoise - 0.5) * 0.08);
-    float farFog = smoothstep(0.38, 0.72, farNoise) * farBank * 0.045;
-    float midFog = smoothstep(0.40, 0.74, midNoise) * midBank * 0.055;
-    float nearFog = smoothstep(0.42, 0.76, nearNoise) * nearBank * 0.06;
+    float farFog = smoothstep(0.34, 0.78, farNoise) * farBank * 0.012;
+    float midFog = smoothstep(0.36, 0.80, midNoise) * midBank * 0.014;
+    float nearFog = smoothstep(0.38, 0.82, nearNoise) * nearBank * 0.016;
     float fogAlpha = 1.0 - (1.0 - farFog) * (1.0 - midFog) * (1.0 - nearFog);
     vec3 fogColor = vec3(0.91, 0.94, 0.92);
 
