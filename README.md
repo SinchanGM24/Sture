@@ -53,3 +53,5 @@ The hero uses an animated red-and-white wave and one translucent procedural mist
 
 - `lake.webp`: https://images.unsplash.com/photo-1470770841072-f978cf4d019e
 - `forestwalk.webp`: https://images.unsplash.com/photo-1441974231531-c6227db76b6e
+
+- `story-trail.webp`: https://images.unsplash.com/photo-1464278533981-50106e6176b1
