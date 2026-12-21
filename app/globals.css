@@ -8,7 +8,7 @@
 /* Full-bleed atmosphere stays behind the content and navigation. */
 .hero{isolation:isolate;overflow:hidden}
 .hero-atmosphere{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
-.hero-atmosphere:not(.is-ready){background:linear-gradient(to bottom right,transparent 40%,rgba(139,36,31,.5) 42%,rgba(139,36,31,.5) 49%,rgba(218,223,211,.45) 49%,rgba(218,223,211,.45) 56%,transparent 58%),linear-gradient(to top,rgba(181,194,184,.12),transparent 42%)}
+.hero-atmosphere:not(.is-ready){background:linear-gradient(155deg,transparent 51%,rgba(139,36,31,.5) 53%,rgba(139,36,31,.5) 60%,rgba(218,223,211,.45) 60%,rgba(218,223,211,.45) 67%,transparent 69%),linear-gradient(to top,rgba(181,194,184,.04),transparent 32%)}
 .hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(13,26,23,.5),transparent 65%)}
 .hero-content,.hero-bottom,.hero-side{z-index:2}
 @media(max-width:800px){.hero::after{background:linear-gradient(90deg,rgba(13,26,23,.55),rgba(13,26,23,.08))}.hero-content{max-width:90%}}

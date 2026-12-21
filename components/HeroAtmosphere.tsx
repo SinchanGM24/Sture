@@ -38,9 +38,9 @@ const fragmentShader = `
     float t = time;
     vec2 wind = pointer * vec2(0.10, 0.045);
 
-    // Rise from the bottom-left corner to the top-right, with traveling folds.
+    // Rise from the lower-left edge toward the middle of the right edge.
     float phase = uv.x * 7.7 - t * 0.52 + wind.x;
-    float center = 0.09 + 0.82 * uv.x + 0.035 * sin(phase) + 0.014 * sin(uv.x * 14.0 + t * 0.35);
+    float center = 0.09 + 0.45 * uv.x + 0.035 * sin(phase) + 0.014 * sin(uv.x * 14.0 + t * 0.35);
     float fabricY = (uv.y - center) / 0.095;
     float fabric = 1.0 - smoothstep(0.93, 1.0, abs(fabricY));
     float folds = 0.78 + 0.16 * sin(phase - fabricY * 1.25)
@@ -58,8 +58,8 @@ const fragmentShader = `
     float broad = fbm(cloudUv * vec2(0.65, 0.65) + flow);
     float detail = fbm(cloudUv * 1.55 - flow * 0.7 + broad * 1.5);
     float density = smoothstep(0.40, 0.76, broad * 0.7 + detail * 0.48);
-    float bank = 1.0 - smoothstep(0.16, 0.46, uv.y + (broad - 0.5) * 0.12);
-    float fogAlpha = density * bank * 0.25;
+    float bank = 1.0 - smoothstep(0.10, 0.32, uv.y + (broad - 0.5) * 0.12);
+    float fogAlpha = density * bank * 0.08;
     vec3 fogColor = mix(vec3(0.38, 0.46, 0.43), vec3(0.88, 0.92, 0.88), detail);
 
     // Composite fog behind the cloth. The HTML content remains above the canvas.
