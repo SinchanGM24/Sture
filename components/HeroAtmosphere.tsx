@@ -42,10 +42,9 @@ const fragmentShader = `
     vec3 white = vec3(0.92, 0.92, 0.87);
     vec3 cloth = mix(white, red, smoothstep(-0.025, 0.025, fabricY));
     cloth *= folds + threads;
-    float clothAlpha = fabric * 0.77;
-
-    // Outside the ribbon, the canvas is fully transparent.
-    gl_FragColor = vec4(cloth, clothAlpha);
+    // Draw an opaque flag only; everything outside it is transparent.
+    if (fabric < 0.5) discard;
+    gl_FragColor = vec4(cloth, 1.0);
   }
 `;
 
@@ -106,6 +105,8 @@ export default function HeroAtmosphere() {
     function draw(timestamp: number) {
       currentX += (targetX - currentX) * 0.035;
       currentY += (targetY - currentY) * 0.035;
+      context.clearColor(0, 0, 0, 0);
+      context.clear(context.COLOR_BUFFER_BIT);
       context.uniform2f(resolution, canvas!.width, canvas!.height);
       context.uniform2f(pointer, currentX, currentY);
       context.uniform1f(time, timestamp * 0.001);
