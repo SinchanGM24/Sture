@@ -1,4 +1,4 @@
-﻿# STURE
+# STURE
 
 A static outdoor journal concept built with Next.js, React, TypeScript and Tailwind CSS. The editorial copy and non-Bromo photographs are illustrative stand-ins, not claims about an operating business or actual articles. Replace them with approved brand material before launch.
 
@@ -46,4 +46,6 @@ The red-and-white flag is a lightweight CSS motif and respects reduced-motion se
 
 The initial layout, copy, implementation and documentation were developed with AI assistance from the supplied brief. Photography, business claims, accessibility and deployment settings should be reviewed by the site owner before publication.
 
-The hero contains an original canvas-rendered red-and-white wave and moving mist. The scene follows pointer movement, pauses when off-screen or when the tab is hidden, and renders a still frame for `prefers-reduced-motion`.
+The hero contains an original WebGL-rendered red-and-white wave and procedural moving mist. The scene follows pointer movement, pauses when off-screen or when the tab is hidden, and renders a still frame for `prefers-reduced-motion`.
+
+The hero has a static CSS fallback if WebGL is unavailable.

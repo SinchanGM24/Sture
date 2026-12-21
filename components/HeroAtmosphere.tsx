@@ -2,102 +2,147 @@
 
 import { useEffect, useRef } from "react";
 
-/** A small canvas scene: a wind-shaped red and white ribbon above mountain mist. */
+const vertexShader = `
+  attribute vec2 position;
+  void main() { gl_Position = vec4(position, 0.0, 1.0); }
+`;
+
+// An original procedural scene: layered noise for mist and a shaded fabric wave.
+const fragmentShader = `
+  precision mediump float;
+  uniform vec2 resolution;
+  uniform vec2 pointer;
+  uniform float time;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+               mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), f.x), f.y);
+  }
+  float fbm(vec2 p) {
+    float sum = 0.0;
+    float amplitude = 0.5;
+    for (int i = 0; i < 5; i++) {
+      sum += amplitude * noise(p);
+      p = p * 2.03 + vec2(13.1, 7.7);
+      amplitude *= 0.5;
+    }
+    return sum;
+  }
+  void main() {
+    vec2 uv = gl_FragCoord.xy / resolution;
+    float t = time;
+    vec2 wind = pointer * vec2(0.10, 0.045);
+
+    // The ribbon extends beyond both edges; two traveling folds give it volume.
+    float phase = uv.x * 7.7 - t * 0.52 + wind.x;
+    float center = 0.62 + 0.055 * sin(phase) + 0.022 * sin(uv.x * 14.0 + t * 0.35);
+    float fabricY = (uv.y - center) / 0.115;
+    float fabric = 1.0 - smoothstep(0.93, 1.0, abs(fabricY));
+    float folds = 0.78 + 0.16 * sin(phase - fabricY * 1.25)
+                  + 0.06 * sin(uv.x * 17.0 + fabricY * 2.0 - t * 0.8);
+    float threads = (noise(vec2(uv.x * 260.0, fabricY * 36.0)) - 0.5) * 0.035;
+    vec3 red = vec3(0.68, 0.13, 0.12);
+    vec3 white = vec3(0.92, 0.92, 0.87);
+    vec3 cloth = mix(white, red, smoothstep(-0.025, 0.025, fabricY));
+    cloth *= folds + threads;
+    float clothAlpha = fabric * 0.77;
+
+    // Stretch turbulent noise sideways to form drifting mountain cloud banks.
+    vec2 cloudUv = vec2(uv.x * 4.3, uv.y * 7.0);
+    vec2 flow = vec2(t * 0.035, t * 0.008) + wind;
+    float broad = fbm(cloudUv * vec2(0.65, 0.65) + flow);
+    float detail = fbm(cloudUv * 1.55 - flow * 0.7 + broad * 1.5);
+    float density = smoothstep(0.30, 0.76, broad * 0.7 + detail * 0.48);
+    float bank = 1.0 - smoothstep(0.28, 0.57, uv.y + (broad - 0.5) * 0.12);
+    float fogAlpha = density * bank * 0.62;
+    vec3 fogColor = mix(vec3(0.38, 0.46, 0.43), vec3(0.88, 0.92, 0.88), detail);
+
+    // Composite fog behind the cloth. The HTML content remains above the canvas.
+    float alpha = clothAlpha + fogAlpha * (1.0 - clothAlpha);
+    vec3 color = (cloth * clothAlpha + fogColor * fogAlpha * (1.0 - clothAlpha)) / max(alpha, 0.001);
+    gl_FragColor = vec4(color, alpha);
+  }
+`;
+
 export default function HeroAtmosphere() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const context = canvas.getContext("2d");
-    if (!context) return;
-    const ctx = context;
+    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: false });
+    if (!gl) return;
+    const context = gl;
+
+    function compile(type: number, source: string) {
+      const shader = context.createShader(type);
+      if (!shader) return null;
+      context.shaderSource(shader, source);
+      context.compileShader(shader);
+      if (!context.getShaderParameter(shader, context.COMPILE_STATUS)) {
+        context.deleteShader(shader);
+        return null;
+      }
+      return shader;
+    }
+    const vertex = compile(context.VERTEX_SHADER, vertexShader);
+    const fragment = compile(context.FRAGMENT_SHADER, fragmentShader);
+    if (!vertex || !fragment) {
+      if (vertex) context.deleteShader(vertex);
+      if (fragment) context.deleteShader(fragment);
+      return;
+    }
+    const program = context.createProgram();
+    if (!program) { context.deleteShader(vertex); context.deleteShader(fragment); return; }
+    context.attachShader(program, vertex);
+    context.attachShader(program, fragment);
+    context.linkProgram(program);
+    if (!context.getProgramParameter(program, context.LINK_STATUS)) {
+      context.deleteProgram(program); context.deleteShader(vertex); context.deleteShader(fragment); return;
+    }
+    const buffer = context.createBuffer();
+    if (!buffer) { context.deleteProgram(program); context.deleteShader(vertex); context.deleteShader(fragment); return; }
+    context.useProgram(program);
+    context.bindBuffer(context.ARRAY_BUFFER, buffer);
+    context.bufferData(context.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), context.STATIC_DRAW);
+    const position = context.getAttribLocation(program, "position");
+    context.enableVertexAttribArray(position);
+    context.vertexAttribPointer(position, 2, context.FLOAT, false, 0, 0);
+    canvas.classList.add("is-ready");
+    const resolution = context.getUniformLocation(program, "resolution");
+    const pointer = context.getUniformLocation(program, "pointer");
+    const time = context.getUniformLocation(program, "time");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let width = 0;
-    let height = 0;
     let frame = 0;
     let lastDraw = 0;
     let visible = true;
-    let pointerX = 0;
-    let pointerY = 0;
-    let driftX = 0;
-    let driftY = 0;
+    let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
 
+    function draw(timestamp: number) {
+      currentX += (targetX - currentX) * 0.035;
+      currentY += (targetY - currentY) * 0.035;
+      context.uniform2f(resolution, canvas!.width, canvas!.height);
+      context.uniform2f(pointer, currentX, currentY);
+      context.uniform1f(time, timestamp * 0.001);
+      context.drawArrays(context.TRIANGLE_STRIP, 0, 4);
+    }
     function resize() {
-      const bounds = canvas!.getBoundingClientRect();
-      width = bounds.width;
-      height = bounds.height;
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas!.width = Math.round(width * ratio);
-      canvas!.height = Math.round(height * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const rect = canvas!.getBoundingClientRect();
+      // A capped render size keeps the full-screen shader usable on mobile.
+      const scale = Math.min(window.devicePixelRatio || 1, 1, 1200 / Math.max(rect.width, 1));
+      canvas!.width = Math.max(1, Math.round(rect.width * scale));
+      canvas!.height = Math.max(1, Math.round(rect.height * scale));
+      context.viewport(0, 0, canvas!.width, canvas!.height);
       draw(0);
     }
-
-    function point(u: number, v: number, t: number) {
-      const wave = Math.sin(u * 8.3 - t * 0.8 + v * 1.5);
-      const ripple = Math.sin(u * 15.5 - t * 1.12 + v * 2.2);
-      return {
-        x: width * (0.07 + u * 0.88 + v * 0.055) + driftX * 7,
-        y: height * (0.24 + v * 0.37 + Math.sin(u * 3.2 - 0.8) * 0.075 + wave * 0.055 + ripple * 0.012) + driftY * 5,
-        light: wave * 0.5 + ripple * 0.2,
-      };
-    }
-
-    function draw(time: number) {
-      if (!width || !height) return;
-      const t = time * 0.001;
-      driftX += (pointerX - driftX) * 0.025;
-      driftY += (pointerY - driftY) * 0.025;
-      ctx.clearRect(0, 0, width, height);
-
-      // Soft, overlapping cloud banks move independently below the fabric.
-      for (let i = 0; i < 11; i++) {
-        const x = width * (0.1 + i * 0.085 + Math.sin(t * 0.13 + i * 1.9) * 0.035) + driftX * (8 + i);
-        const y = height * (0.67 + Math.sin(i * 1.7 + t * 0.17) * 0.045) + driftY * 8;
-        const radius = width * (0.10 + (i % 3) * 0.025);
-        const fog = ctx.createRadialGradient(x, y, 0, x, y, radius);
-        fog.addColorStop(0, "rgba(229, 237, 229, 0.17)");
-        fog.addColorStop(0.5, "rgba(208, 222, 214, 0.075)");
-        fog.addColorStop(1, "rgba(208, 222, 214, 0)");
-        ctx.fillStyle = fog;
-        ctx.beginPath();
-        ctx.ellipse(x, y, radius, radius * 0.43, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      const columns = 42;
-      const rows = 14;
-      for (let row = 0; row < rows; row++) {
-        const v = row / rows;
-        for (let col = 0; col < columns; col++) {
-          const u = col / columns;
-          const a = point(u, v, t);
-          const b = point((col + 1) / columns, v, t);
-          const c = point((col + 1) / columns, (row + 1) / rows, t);
-          const d = point(u, (row + 1) / rows, t);
-          const shade = Math.round(a.light * 21);
-          const edge = Math.min(1, 0.35 + Math.sin(u * Math.PI) * 1.2);
-          ctx.fillStyle = row < rows / 2
-            ? `rgba(${Math.max(0, 170 + shade)}, ${Math.max(0, 36 + shade * 0.45)}, ${Math.max(0, 37 + shade * 0.4)}, ${0.84 * edge})`
-            : `rgba(${Math.min(255, 228 + shade)}, ${Math.min(255, 231 + shade)}, ${Math.min(255, 222 + shade)}, ${0.83 * edge})`;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x + 0.5, b.y);
-          ctx.lineTo(c.x + 0.5, c.y + 0.5);
-          ctx.lineTo(d.x, d.y + 0.5);
-          ctx.closePath();
-          ctx.fill();
-        }
-      }
-    }
-
-    function animate(time: number) {
+    function animate(timestamp: number) {
       if (!visible || document.hidden || reducedMotion.matches) return;
-      if (time - lastDraw >= 1000 / 30) {
-        draw(time);
-        lastDraw = time;
-      }
+      if (timestamp - lastDraw >= 1000 / 30) { draw(timestamp); lastDraw = timestamp; }
       frame = window.requestAnimationFrame(animate);
     }
     function start() {
@@ -107,15 +152,15 @@ export default function HeroAtmosphere() {
     }
     function move(event: PointerEvent) {
       const rect = canvas!.getBoundingClientRect();
-      pointerX = Math.max(-1, Math.min(1, (event.clientX - rect.left) / rect.width * 2 - 1));
-      pointerY = Math.max(-1, Math.min(1, (event.clientY - rect.top) / rect.height * 2 - 1));
+      targetX = Math.max(-1, Math.min(1, (event.clientX - rect.left) / rect.width * 2 - 1));
+      targetY = Math.max(-1, Math.min(1, (event.clientY - rect.top) / rect.height * 2 - 1));
     }
-    function reset() { pointerX = 0; pointerY = 0; }
+    function reset() { targetX = 0; targetY = 0; }
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; start(); });
     observer.observe(canvas);
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerout", reset);
+    document.addEventListener("pointerleave", reset);
     document.addEventListener("visibilitychange", start);
     reducedMotion.addEventListener("change", start);
     resize();
@@ -125,9 +170,14 @@ export default function HeroAtmosphere() {
       observer.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerout", reset);
+      document.removeEventListener("pointerleave", reset);
       document.removeEventListener("visibilitychange", start);
       reducedMotion.removeEventListener("change", start);
+      context.deleteBuffer(buffer);
+      context.deleteProgram(program);
+      context.deleteShader(vertex);
+      context.deleteShader(fragment);
+      canvas.classList.remove("is-ready");
     };
   }, []);
 
