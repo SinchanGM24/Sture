@@ -161,5 +161,5 @@ export default function HeroAtmosphere() {
     };
   }, []);
 
-  return <><canvas ref={canvasRef} className="hero-atmosphere" aria-hidden="true" /><div className="hero-fog" aria-hidden="true" /></>;
+  return <><div className="hero-fog" aria-hidden="true" /><canvas ref={canvasRef} className="hero-atmosphere" aria-hidden="true" /></>;
 }
